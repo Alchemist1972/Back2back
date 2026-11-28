@@ -602,12 +602,12 @@ const REQUESTS=[
 /* ============ State ============ */
 const S={
  route:'onboarding',hist:[],sheet:null,toast:null,
- user:{name:'יוסי אלמוג',biz:'מוסך אלמוג',city:'hatzor',phone:'052-4418873',email:'yossi@example.co.il',role:'both',phoneVerified:false,rating:4.9},
+ user:{name:'חננאל צמח',biz:'מוסך צמח',city:'hatzor',phone:'052-4418873',email:'chananel@example.co.il',role:'both',phoneVerified:false,rating:4.9},
  ob:{step:0,method:'phone',sent:false,code:'',terms:false},
  verify:{id:'none',selfie:'none',license:'none',vehicle:'none',insurance:'none',files:{},plate:'84-512-63',veh:'pickup',model:'טויוטה היילקס',kg:700,len:220,wid:150,hgt:110,equip:{ramp:true,crane:false,straps:true}},
  homeView:'map',homeFilter:'all',activeOffer:null,
  mapVB:{x:55,y:20,w:150,h:270},
- req:{from:'bs',to:'hatzor',dayFrom:1,dayTo:3,time:'12:00',flexTime:true,cat:'vehicles',item:'טרקטורון 450 סמ״ק',kg:340,len:195,wid:115,hgt:120,equip:{ramp:true,crane:false,dolly:false},help:true,coordinated:true,door:false,budgetMode:'offers',budget:450,contactName:'יוסי אלמוג',contactPhone:'052-4418873',notes:'הטרקטורון מניע ותקין, אפשר לעלות ברמפה. מפתח אצל המוכר.',photos:[],published:true},
+ req:{from:'bs',to:'hatzor',dayFrom:1,dayTo:3,time:'12:00',flexTime:true,cat:'vehicles',item:'טרקטורון 450 סמ״ק',kg:340,len:195,wid:115,hgt:120,equip:{ramp:true,crane:false,dolly:false},help:true,coordinated:true,door:false,budgetMode:'offers',budget:450,contactName:'חננאל צמח',contactPhone:'052-4418873',notes:'הטרקטורון מניע ותקין, אפשר לעלות ברמפה. מפתח אצל המוכר.',photos:[],published:true},
  reqStep:0,
  search:{from:'bs',to:'hatzor',date:isoDay(1),cat:'vehicles',service:'cargo'},
  offerForm:{step:0,from:'bs',to:'ks',via:'afula, טבריה',date:isoDay(2),time:'07:00',flex:60,maxDetour:20,veh:'pickup',kg:600,len:220,wid:150,hgt:120,seats:0,cats:{vehicles:true,furniture:true,parts:true,boxes:true,farm:false,appliances:false,building:false},equip:{ramp:true,crane:false,straps:true,dolly:false},help:true,price:320,perKm:3,counter:true,notes:'',pickups:'',photos:[],kind:'space',empty:false,returnTrip:false,returnDate:isoDay(3),returnTime:'15:00'},
@@ -649,7 +649,7 @@ const S={
  regions:[{n:'צפון',on:true},{n:'חיפה והקריות',on:true},{n:'מרכז',on:true},{n:'ירושלים',on:true},{n:'דרום',on:true},{n:'אילת והערבה',on:true},{n:'יהודה ושומרון',on:false}],
  promos:[{id:'P1',n:'פטור מעמלת מוביל בהשקה',desc:'לכל המובילים עד סוף ינואר 2027',on:false,link:'promo'},{id:'P2',n:'50 ₪ הנחה לעסקה ראשונה',desc:'למזמינים חדשים, מעל 250 ₪',on:true},{id:'P3',n:'בונוס נסיעת חזור',desc:'+5% למוביל על עסקה בנסיעת חזור',on:false}],
  users:[
-  {id:'me',n:'יוסי אלמוג',role:'מזמין + נהג',city:'חצור הגלילית',status:'active',rating:4.9,tx:7,docs:'ממתין'},
+  {id:'me',n:'חננאל צמח',role:'מזמין + נהג',city:'חצור הגלילית',status:'active',rating:4.9,tx:7,docs:'ממתין'},
   {id:'d1',n:'רון אזולאי',role:'נהג',city:'באר שבע',status:'active',rating:4.9,tx:128,docs:'מאומת'},
   {id:'d6',n:'מוביל הצפון · י. חדד',role:'מוביל עסקי',city:'קריית שמונה',status:'active',rating:4.7,tx:412,docs:'מאומת'},
   {id:'d10',n:'עומר ביטון',role:'נהג',city:'באר שבע',status:'active',rating:4.6,tx:19,docs:'חלקי'},
@@ -694,7 +694,7 @@ const D=id=>id==='me'?myDriver():DRIVERS[id];
 const OFF=id=>OFFERS.find(o=>o.id===id);
 const catById=id=>S.cats.find(c=>c.id===id)||{n:id};
 function myBadges(){const b=[];if(S.verify.id==='approved')b.push('id');if(S.verify.vehicle==='approved'&&S.verify.license==='approved')b.push('vehicle');return b}
-function myDriver(){return{n:S.user.name,ini:'יא',rating:S.user.rating,count:7,badges:myBadges(),since:'2026',city:C[S.user.city].n,phone:S.user.phone,ins:null}}
+function myDriver(){return{n:S.user.name,ini:'חצ',rating:S.user.rating,count:7,badges:myBadges(),since:'2026',city:C[S.user.city].n,phone:S.user.phone,ins:null}}
 function fees(price){const s=S.settings;const cust=s.custType==='pct'?Math.round(price*s.custPct/100):Number(s.custFixed);const cp=s.promo?0:Number(s.carrierPct);const carr=Math.round(price*cp/100);return{price,cust,carr,cp,total:price+cust,net:price-carr,platform:cust+carr}}
 function freeKg(o){return Math.round(o.cap.kg*(1-o.used)/10)*10}
 function tripMin(o){return pathLen(o.path)*RF/72*60}
@@ -1105,7 +1105,7 @@ function receipt(b,o,d){const f=b.fee;return`<div class="card stack-sm"><div cla
 /* 13. Profile */
 V.profile=()=>{const u=S.user;const b=myBadges();
  return{title:'הפרופיל שלי',tab:'profile',html:`<div class="pad">
- <div class="p-head"><span class="avatar lg">יא</span><div class="grow"><h2 style="font-size:21px">${esc(u.name)}</h2><div class="small muted">${esc(u.biz)} · ${C[u.city].n}</div><div class="row-wrap" style="margin-top:6px">${u.phoneVerified?`<span class="vbadge">${ic('check',12)}טלפון אומת</span>`:''}${b.map(x=>`<span class="vbadge">${ic('shield',12)}${BADGE[x]}</span>`).join('')}${b.length<2?`<button class="tag tag-warn" data-act="go" data-arg="verify">השלם אימות</button>`:''}</div></div></div>
+ <div class="p-head"><span class="avatar lg">חצ</span><div class="grow"><h2 style="font-size:21px">${esc(u.name)}</h2><div class="small muted">${esc(u.biz)} · ${C[u.city].n}</div><div class="row-wrap" style="margin-top:6px">${u.phoneVerified?`<span class="vbadge">${ic('check',12)}טלפון אומת</span>`:''}${b.map(x=>`<span class="vbadge">${ic('shield',12)}${BADGE[x]}</span>`).join('')}${b.length<2?`<button class="tag tag-warn" data-act="go" data-arg="verify">השלם אימות</button>`:''}</div></div></div>
  <div class="seg full" role="group" aria-label="מצב שימוש"><button aria-pressed="${u.role!=='driver'}" data-act="set" data-arg="user.role=both">מזמין</button><button aria-pressed="${u.role==='driver'}" data-act="set" data-arg="user.role=driver">נהג / מוביל</button></div>
  <div class="stat3"><div class="stat"><b>${S.history.filter(h=>h.status.startsWith('הושלם')).length}</b><span>עסקאות שהושלמו</span></div><div class="stat"><b>${u.rating}</b><span>דירוג ממוצע</span></div><div class="stat"><b>${nis(1340)}</b><span>חיסכון משוער</span></div></div>
  <div class="card"><div class="between"><h3 class="h-sec">היסטוריית עסקאות</h3><span class="xs muted">${S.history.length} עסקאות</span></div>
