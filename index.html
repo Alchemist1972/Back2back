@@ -501,12 +501,47 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
   .adm-grid.even{grid-template-columns:1fr 1fr}
   .pad.wide-pad{padding-left:28px;padding-right:28px}
 }
+/* Launch splash: the Return Mark draws itself (out, turn, back) in ~3s, then reveals the app */
+.splash{position:fixed;inset:0;z-index:100;background:#142B3B;color:#F5F7F3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;cursor:pointer;transition:opacity .45s ease,transform .45s ease;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.splash::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#2A4657 1.4px,transparent 1.4px);background-size:26px 26px;opacity:.55;animation:sp-dots 3s ease forwards}
+@keyframes sp-dots{from{opacity:0}to{opacity:.55}}
+.sp-mark{width:132px;height:132px;position:relative;overflow:visible}
+.sp-mark .sp-trace{fill:none;stroke:#2A4657;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.sp-mark .sp-go{fill:none;stroke:#F5F7F3;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sp-draw .95s .25s cubic-bezier(.6,.05,.3,1) forwards}
+.sp-mark .sp-back{fill:none;stroke:#B8E64A;stroke-width:4.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sp-draw .5s 1.15s cubic-bezier(.5,0,.2,1) forwards}
+.sp-mark .sp-start{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:sp-pop .35s .1s cubic-bezier(.3,1.6,.5,1) forwards}
+.sp-mark .sp-end{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:sp-pop .45s 1.6s cubic-bezier(.3,1.8,.5,1) forwards}
+.sp-mark .sp-ring{fill:none;stroke:#B8E64A;stroke-width:1.2;transform-box:fill-box;transform-origin:center;opacity:0;animation:sp-ring .8s 1.7s ease-out forwards}
+@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-pop{to{transform:scale(1)}}
+@keyframes sp-ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.sp-wm{font-family:var(--f-display);font-weight:800;font-size:40px;letter-spacing:-.02em;direction:ltr;opacity:0;transform:translateY(10px);animation:sp-in .55s 1.55s ease forwards;position:relative}
+.sp-wm b{color:#B8E64A}
+.sp-tag{font-family:var(--f-display);font-weight:600;font-size:19px;color:#C5CFD3;opacity:0;transform:translateY(8px);animation:sp-in .55s 1.95s ease forwards;position:relative}
+.sp-tag span{color:#B8E64A}
+@keyframes sp-in{to{opacity:1;transform:none}}
+.sp-skip{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,0px));font-size:12.5px;color:#7F9098;opacity:0;animation:sp-in .4s 1s ease forwards}
+@media (prefers-reduced-motion: reduce){.splash *,.splash::before{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}.sp-ring{display:none}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ob-art .back{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 
 <div id="root" dir="rtl" lang="he">
+<div class="splash" id="splash" role="img" aria-label="Back2Back · גם הדרך חזרה שווה">
+  <svg class="sp-mark" viewBox="0 0 48 48" aria-hidden="true">
+    <path class="sp-trace" d="M14 17.5C14 11.4 18.6 7.5 24.4 7.5 30.3 7.5 34.5 11.6 34.5 16.9c0 4.3-2.6 7-6.4 10L14.4 38H34.5"/>
+    <path class="sp-go" pathLength="1" d="M14 17.5C14 11.4 18.6 7.5 24.4 7.5 30.3 7.5 34.5 11.6 34.5 16.9c0 4.3-2.6 7-6.4 10L14.4 38"/>
+    <path class="sp-back" pathLength="1" d="M14.4 38H34.5"/>
+    <circle class="sp-start" cx="14" cy="17.5" r="3.6" fill="#142B3B" stroke="#F5F7F3" stroke-width="2.6"/>
+    <circle class="sp-ring" cx="35.5" cy="38" r="3.6"/>
+    <circle class="sp-end" cx="35.5" cy="38" r="3.6" fill="#B8E64A" stroke="#142B3B" stroke-width="1.6"/>
+  </svg>
+  <div class="sp-wm">Back<b>2</b>Back</div>
+  <div class="sp-tag">גם הדרך <span>חזרה</span> שווה.</div>
+  <div class="sp-skip">הקש כדי לדלג</div>
+</div>
   <div class="stage">
     <div class="device" id="device"><div class="app" id="app"></div></div>
     <aside class="proto-nav" id="protoNav" aria-label="ניווט באב־הטיפוס"></aside>
@@ -1408,6 +1443,11 @@ window.addEventListener('appinstalled',()=>{PWA.installed=true;PWA.deferred=null
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 /* ============ Boot ============ */
+/* Launch splash: 3 seconds, tap to skip */
+(function(){const sp=document.getElementById('splash');if(!sp)return;let gone=false;
+ const done=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),480)};
+ const rm=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(done,rm?1200:3000);sp.addEventListener('click',done);document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')done()},{once:true})})();
 (function(){const h=location.hash.slice(1);if(h&&V[h]&&h!=='onboarding'){S.user.phoneVerified=true;S.route=h}render()})();
 </script>
 
