@@ -1,5 +1,5 @@
 // Back2Back service worker: app shell works offline, updates arrive on next launch.
-const VERSION = 'b2b-v1';
+const VERSION = 'b2b-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './apple-touch-icon.png'];
 

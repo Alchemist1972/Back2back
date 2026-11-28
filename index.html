@@ -383,6 +383,7 @@ textarea.input{min-height:84px;resize:vertical}
 
 /* Install bar */
 .install-bar{position:absolute;inset-inline:12px;bottom:76px;z-index:15;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:var(--primary);color:var(--on-primary);border-radius:16px;box-shadow:var(--shadow-lg);animation:up .3s ease}
+.install-bar.low{bottom:max(14px,env(safe-area-inset-bottom,0px))}
 .install-bar .ib-ic{width:40px;height:40px;border-radius:11px;overflow:hidden;flex:none;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--on-primary) 25%,transparent)}
 .install-bar .ib-t{flex:1;min-width:0;font-size:13.5px;line-height:1.3}
 .install-bar .ib-t b{display:block;font-size:14.5px}
@@ -551,7 +552,7 @@ alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',tag:'<path d="M3
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.5-5 6.5-5s5.7 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 15c2 .6 3.2 2.2 3.5 5"/>',
 cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
 pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',play:'<path d="M7 5l12 7-12 7z"/>',
-receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',
 };
 const ic=(n,s=20,cls='')=>`<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
 const MARK=(s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#142B3B"/><path d="M14 17.5C14 11.4 18.6 7.5 24.4 7.5 30.3 7.5 34.5 11.6 34.5 16.9c0 4.3-2.6 7-6.4 10L14.4 38" fill="none" stroke="#F5F7F3" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.4 38H34.5" fill="none" stroke="#B8E64A" stroke-width="4.2" stroke-linecap="round"/><circle cx="14" cy="17.5" r="3.6" fill="#142B3B" stroke="#F5F7F3" stroke-width="2.6"/><circle cx="35.5" cy="38" r="3.6" fill="#B8E64A" stroke="#142B3B" stroke-width="1.6"/></svg>`;
@@ -883,7 +884,7 @@ V.onboarding=()=>{const ob=S.ob;
    <div class="vp"><span class="vi">${ic('tag')}</span><div><b>מחיר שקוף לפני אישור</b><p class="small muted">המחיר המלא, כולל דמי השירות, מוצג לפני כל הזמנה.</p></div></div>
    <div class="vp"><span class="vi">${ic('shield')}</span><div><b>אמון שנבדק</b><p class="small muted">תגי אימות מוצגים רק אחרי בדיקת מסמכים בפועל.</p></div></div>
   </div>
-  <div class="stack-sm"><button class="btn btn-primary btn-lg btn-block" data-act="obNext">הרשמה</button><button class="btn btn-ghost btn-block" data-act="obNext">כבר יש לי חשבון</button></div>
+  <div class="stack-sm"><button class="btn btn-primary btn-lg btn-block" data-act="obNext">הרשמה</button><button class="btn btn-ghost btn-block" data-act="obNext">כבר יש לי חשבון</button>${PWA.installed?'':`<button class="btn btn-text" data-act="installApp">${ic('home',18)}התקנה כאפליקציה בטלפון</button>`}</div>
  </div>`};
  return{title:'הרשמה',back:true,backAct:'obBack',tabs:false,html:`<div class="pad">
   ${stepper(2,ob.sent?1:0)}
@@ -1274,7 +1275,7 @@ function render(){
  if(S.trackTimer&&S.route!=='tracking'){clearInterval(S.trackTimer);S.trackTimer=null}
  const scr=V[S.route]();const app=document.getElementById('app');const prev=app.querySelector('.screen');const keep=prev&&prev.dataset.route===S.route?prev.scrollTop:0;
  document.getElementById('device').classList.toggle('wide',!!scr.wide);
- const top=scr.bar===false?'':scr.logo?`<header class="topbar"><div class="brand">${MARK(32)}${WM()}</div><button class="icon-btn" data-act="sheetNotifs" aria-label="התראות">${ic('bell')}<span class="dot"></span></button><button class="icon-btn mobile-only" data-act="sheetScreens" aria-label="כל המסכים">${ic('grid')}</button></header>`:
+ const top=scr.bar===false?'':scr.logo?`<header class="topbar"><div class="brand">${MARK(32)}${WM()}</div>${PWA.installed?'':`<button class="icon-btn" data-act="installApp" aria-label="התקן את האפליקציה" title="התקן את האפליקציה">${ic('dl')}</button>`}<button class="icon-btn" data-act="sheetNotifs" aria-label="התראות">${ic('bell')}<span class="dot"></span></button><button class="icon-btn mobile-only" data-act="sheetScreens" aria-label="כל המסכים">${ic('grid')}</button></header>`:
   `<header class="topbar bordered">${scr.back?`<button class="icon-btn" data-act="${scr.backAct||'back'}" aria-label="חזרה">${ic('chevR')}</button>`:''}<div class="t-title">${scr.title}${scr.sub?`<span class="t-sub">${scr.sub}</span>`:''}</div><button class="icon-btn mobile-only" data-act="sheetScreens" aria-label="כל המסכים">${ic('grid')}</button></header>`;
  const tabs=scr.tabs===false?'':`<nav class="tabbar" aria-label="ניווט ראשי">
   ${[['home','home','בית'],['search','search','חיפוש'],['plus','plus','פרסום'],['chat','chat','הודעות'],['profile','user','פרופיל']].map(([k,i,n])=>k==='plus'?`<button class="tab tab-plus" data-act="sheetPublish" ${scr.tab==='plus'?'aria-current="page"':''}><span class="plus">${ic('plus',22)}</span>${n}</button>`:`<button class="tab" data-act="go" data-arg="${k==='chat'?'chat':k}" ${scr.tab===k?'aria-current="page"':''}>${ic(i,22)}${n}</button>`).join('')}</nav>`;
@@ -1388,9 +1389,10 @@ const PWA={deferred:null,installed:false,dismissed:false,
 PWA.installed=window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
 try{PWA.dismissed=localStorage.getItem('b2b-install-dismissed')==='1'}catch(e){}
 function installBar(){
- if(PWA.installed||PWA.dismissed||S.route!=='home'||S.sheet)return'';
+ const onSplash=S.route==='onboarding'&&S.ob.step===0;
+ if(PWA.installed||PWA.dismissed||!(S.route==='home'||onSplash)||S.sheet)return'';
  const canPrompt=!!PWA.deferred;if(!canPrompt&&!PWA.ios)return'';
- return`<div class="install-bar" role="region" aria-label="התקנת האפליקציה"><span class="ib-ic"><img src="icons/icon-192.png" alt="" width="40" height="40"></span><div class="ib-t"><b>התקן את Back2Back</b>אייקון במסך הבית, מסך מלא, עובד גם בלי רשת</div><button class="btn btn-accent" data-act="installApp">${canPrompt?'התקן':'איך?'}</button><button class="icon-btn" data-act="installDismiss" aria-label="לא עכשיו">${ic('close',18)}</button></div>`}
+ return`<div class="install-bar ${S.route==='onboarding'?'low':''}" role="region" aria-label="התקנת האפליקציה"><span class="ib-ic"><img src="icons/icon-192.png" alt="" width="40" height="40"></span><div class="ib-t"><b>התקן את Back2Back</b>אייקון במסך הבית, מסך מלא, עובד גם בלי רשת</div><button class="btn btn-accent" data-act="installApp">${canPrompt?'התקן':'איך?'}</button><button class="icon-btn" data-act="installDismiss" aria-label="לא עכשיו">${ic('close',18)}</button></div>`}
 A.installApp=async()=>{
  if(PWA.installed){toast('האפליקציה כבר מותקנת');return}
  if(PWA.deferred){const d=PWA.deferred;PWA.deferred=null;d.prompt();try{const r=await d.userChoice;if(r.outcome==='accepted')toast('Back2Back מותקנת. האייקון נמצא במסך הבית')}catch(e){}render();return}
